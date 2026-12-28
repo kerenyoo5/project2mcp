@@ -30,3 +30,4 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+proj-mcp-cli/
