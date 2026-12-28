@@ -39,8 +39,21 @@ def edit_document(
         raise ValueError(f"Doc with id {doc_id} not found")
     
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
-    
-    
+
+
+@mcp.tool(
+    name="remove_doc",
+    description="Remove a document from the documents list."
+)
+def remove_document(
+    doc_id: str = Field(description="Id of the document to remove")
+):
+    if doc_id not in docs:
+        raise ValueError(f"Doc with id {doc_id} not found")
+
+    del docs[doc_id]
+    return f"Removed document {doc_id}"
+
 
 @mcp.resource(
     "docs://documents",

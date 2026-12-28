@@ -206,5 +206,8 @@ class CliApp:
                 response = await self.agent.run(user_input)
                 print(f"\nResponse:\n{response}")
 
+                # Tools may have added or removed documents.
+                await self.refresh_resources()
+
             except KeyboardInterrupt:
                 break
