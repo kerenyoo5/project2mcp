@@ -13,6 +13,13 @@ docs = {
     "spec.txt": "These specifications define the technical requirements for the equipment.",
 }
 
+# merged.pdf: each document's name as a title, followed by its text.
+docs["merged.pdf"] = "\n\n".join(
+    f"# {name}\n{text}"
+    for name, text in docs.items()
+    if name != "deposition.md"
+)
+
 @mcp.tool(
     name="read_doc_contents",
     description="Read the contents of a document and return it as a string."
