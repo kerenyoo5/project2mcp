@@ -1,3 +1,7 @@
+import html
+import re
+from pathlib import Path
+
 from pydantic import Field
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.prompts import base
@@ -60,6 +64,48 @@ def remove_document(
 
     del docs[doc_id]
     return f"Removed document {doc_id}"
+
+
+@mcp.tool(
+    name="tohtml",
+    description="Create an HTML file from a document and return the file's path."
+)
+def document_to_html(
+    doc_id: str = Field(description="Id of the document to convert")
+):
+    if doc_id not in docs:
+        raise ValueError(f"Doc with id {doc_id} not found")
+
+    body = [f"<h1>{html.escape(doc_id)}</h1>"]
+    bullets = []
+
+    def close_list():
+        if bullets:
+            body.append("<ul>" + "".join(bullets) + "</ul>")
+            bullets.clear()
+
+    for line in docs[doc_id].splitlines():
+        line = line.strip()
+        if line.startswith("#"):
+            close_list()
+            body.append(f"<h2>{html.escape(line.lstrip('# '))}</h2>")
+        elif line:
+            # One bullet per sentence.
+            for sentence in re.split(r"(?<=[.!?])\s+", line):
+                bullets.append(f"<li>{html.escape(sentence)}</li>")
+    close_list()
+
+    page = (
+        '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n'
+        f"<title>{html.escape(doc_id)}</title>\n"
+        "<style>body { background-color: lightblue; font-family: sans-serif; }</style>\n"
+        "</head>\n<body>\n" + "\n".join(body) + "\n</body>\n</html>\n"
+    )
+
+    path = Path(__file__).parent / "output" / Path(doc_id).with_suffix(".html").name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(page, encoding="utf-8")
+    return f"Created {path}"
 
 
 @mcp.resource(
